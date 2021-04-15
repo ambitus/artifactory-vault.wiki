@@ -4,8 +4,8 @@
 
 &nbsp;
 
-<img src="https://github.ibm.com/Nirvana/vault/blob/master/images/Jfrog-Logo.svg" alt="JFrog Logo" width="25%"/>
-<img src="https://github.ibm.com/Nirvana/vault/blob/master/images/zOS.svg" alt="z/OS Logo" width="25%"/>
+<img src="https://github.com/ambitus/artifactory-vault/blob/main/images/Jfrog-Logo.svg" alt="JFrog Logo" width="25%"/>
+<img src="https://github.com/ambitus/artifactory-vault/blob/main/images/zOS.svg" alt="z/OS Logo" width="25%"/>
 
 &nbsp;
 
