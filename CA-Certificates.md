@@ -58,17 +58,70 @@
 
 &nbsp;
 
-## Curl
-> :warning: _In order to get CA certificate verification working properly on __z/OS UNIX__, you may need to seek additional assistance from a system admin or someone who is experienced with certificates and or the idiosyncrasies of curl on z/OS UNIX._ 
-
-* Ensure that you have a copy of the CA certificate.
+## Curl 
+* Ensure that you have a copy of the **CA certificate**.
 ```console
 $ ls
 ca.pem
 ```
-* Use the `--cacert` flag to add your CA certificate to curl when making HTTP/REST calls.
+
+&nbsp;
+
+* If you are running `curl` on **z/OS**, ensure that your **CA certificate** is encoded as **ISO8859-1**.
+
+> _**CA certificate validation** will still **FAIL** if your **CA certificate** is **NOT** encoded as **ISO8859-1**._
+
+>  ❌ _**IBM-1047**_
+>  ```console
+>  > ls -T
+>  m IBM-1047 T=off ... ca.pem
+>  ```
+>  ❌ _**untagged**_
+>  ```console
+>  > ls -T
+>  - untagged T=off ... ca.pem
+>  ```
+>  ✔️ _**ISO8859-1**_
+>  ```console
+>  > ls -T
+>  t ISO8859-1 T=on ... ca.pem
+>  ```
+To set the encoding of your **CA certificate** to **ISO8856-1**, run the following:
+> _If `chtag` does **NOT** produce any output and returns **1**, that is an indication that the operation was successful._
 ```console
-$ curl --cacert ca.pem https://<TLS encrypted host/ip who's certificate we want to verify and trust.>
+> chtag -tc 819 ca.pem
+```
+
+&nbsp;
+
+* Set the **CURL_CA_BUNDLE** environment variable to the **absolute path** to your **CA certificate**.
+```console
+$ export CURL_CA_BUNDLE=/<absolute path>/ca.pem
+$ curl my-internal-artifactory.com
+<!--
+  ~ Artifactory is a binaries repository manager.
+  ~ Copyright (C) 2018 JFrog Ltd.
+  ~
+  ~ Artifactory is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ Artifactory is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with Artifactory.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<html>
+<head>
+        <meta http-equiv="refresh" content="0;URL=/artifactory">
+</head>
+<body>
+</body>
+</html>
 ```
 
 See the __[Curl SSL Certificate Verification](https://curl.se/docs/sslcerts.html)__ documentation for more details.
