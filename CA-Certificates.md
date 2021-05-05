@@ -71,7 +71,7 @@ $ touch .curlrc
 ```
 * Open `.curlrc` in the `vim` editor.
 ```console
-$ vim .curl
+$ vim .curlrc
 ```
 * Press the **[i]** key for **Insert/Edit** mode.
 * Add the following configuration to `.curlrc`:
