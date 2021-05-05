@@ -59,44 +59,41 @@
 &nbsp;
 
 ## Curl 
-* Ensure that you have a copy of the **CA certificate**.
+* Ensure that you have a copy of the **CA certificate** and that it is in **PEM** format.
+> _:warning: Note that if there is already a __CA certificate bundle__ being using by curl, you may want to just append your __CA certificate__ to the existing __CA certificate bundle__ instead of setting up your own custom CA certificate configuration for your Artifactory's CA certificate using these instructions._
 ```console
 $ ls
 ca.pem
 ```
-
-&nbsp;
-
-* If you are running `curl` on **z/OS**, ensure that your **CA certificate** is encoded as **ISO8859-1**.
-
-> _**CA certificate validation** will still **FAIL** if your **CA certificate** is **NOT** encoded as **ISO8859-1**._
-
->  ❌ _**IBM-1047**_
->  ```console
->  > ls -T
->  m IBM-1047 T=off ... ca.pem
->  ```
->  ❌ _**untagged**_
->  ```console
->  > ls -T
->  - untagged T=off ... ca.pem
->  ```
->  ✔️ _**ISO8859-1**_
->  ```console
->  > ls -T
->  t ISO8859-1 T=on ... ca.pem
->  ```
-To set the encoding of your **CA certificate** to **ISO8856-1**, run the following:
-> _If `chtag` does **NOT** produce any output and returns **1**, that is an indication that the operation was successful._
+* Create a file called `.curlrc` in your **home directory** if it does not exist already.
 ```console
-> chtag -tc 819 ca.pem
+$ touch .curlrc
 ```
-
-&nbsp;
-
-* Set the **CURL_CA_BUNDLE** environment variable to the **absolute path** to your **CA certificate**.
+* Open `.curlrc` in the `vim` editor.
 ```console
-$ export CURL_CA_BUNDLE=/<absolute path>/ca.pem
+$ vim .curl
+```
+* Press the **[i]** key for **Insert/Edit** mode.
+* Add the following configuration to `.curlrc`:
+```shell
+capath=<absolute path to the folder that contains your ca certificate>
+cacert=<absolute path to your ca certificate>
+```
+* Press **[Esc] [:] [w] [q]** to save the file and exit the `vim` editor.
+* If you are running `curl` on **z/OS**, ensure that your **CA certificate** and `.curlrc` file is **explicitly tagged**. If not, curl may not know to interpret the bytes in these files, and CA certificate validation may fail as a result.
+```console
+> ls -Tal
+...
+m IBM-1047    T=off ... file-that-curl-needs-to-read
+...
+> chtag -t file-that-curl-needs-to-read
+> ls -Tal
+...
+t IBM-1047    T=on  ... file-that-curl-needs-to-read
+...
+```
+* Run curl against your internal Artifactory server **WITHOUT** the `-k` option to verify that CA certificate validation is working.
+```console
 $ curl my-internal-artifactory.com
 <!--
   ~ Artifactory is a binaries repository manager.
